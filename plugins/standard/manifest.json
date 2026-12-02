@@ -1,0 +1,11 @@
+{
+  "id": "standard",
+  "name": "Standard",
+  "version": "1.0.0",
+  "author": "TonyGuerra122",
+  "description": "Comandos básicos: espaço em disco, informações do sistema, data e hora e rede.",
+  "sdkVersion": 1,
+  "repo": "TonyGuerra122/jarvis-standard-plugins",
+  "url": "https://github.com/TonyGuerra122/jarvis-standard-plugins/releases/download/v1.0.0/standard.zip",
+  "sha256": "559002fe277e474d267a26b6f51c286c13ad8e157d635b5a519bbe65b5c88ca8"
+}
