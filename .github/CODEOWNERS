@@ -1,0 +1,8 @@
+# Ative "Require review from Code Owners" na proteção da branch main.
+*                  @TonyGuerra122
+/.github/          @TonyGuerra122
+/scripts/          @TonyGuerra122
+/schema/           @TonyGuerra122
+
+# Depois que um plugin existir, o autor pode revisar a própria pasta, por exemplo:
+# /plugins/standard/  @autor-do-plugin @TonyGuerra122

@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Manifesto de plugin do J.A.R.V.I.S",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "version", "author", "description", "sdkVersion", "repo", "url", "sha256"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+([-+][0-9A-Za-z.-]+)?$" },
+    "author": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "sdkVersion": { "type": "integer", "minimum": 1 },
+    "repo": { "type": "string", "pattern": "^[\\w.-]+/[\\w.-]+$" },
+    "url": { "type": "string", "pattern": "^https://github\\.com/[\\w.-]+/[\\w.-]+/releases/download/.+\\.zip$" },
+    "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" }
+  }
+}

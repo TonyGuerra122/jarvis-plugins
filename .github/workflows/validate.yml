@@ -1,0 +1,51 @@
+name: Validar plugins
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  SDK_VERSION: "1" # mantenha igual a SdkInfo.Version do Jarvis
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Um plugin por PR e sem mexer em arquivos sensíveis
+        run: |
+          changed="$(git diff --name-only origin/${{ github.base_ref }}...HEAD)"
+          echo "$changed"
+          ids="$(echo "$changed" | grep '^plugins/' | cut -d/ -f2 | sort -u | grep -v '^\.gitkeep$' || true)"
+          [ "$(echo "$ids" | grep -c .)" -le 1 ] || { echo "::error::Altere apenas um plugin por PR"; exit 1; }
+          if echo "$changed" | grep -Eq '^(\.github/|scripts/|schema/)'; then
+            echo "::warning::Este PR altera a infraestrutura do registro; exige revisão dos mantenedores."
+          fi
+          echo "IDS=$ids" >> "$GITHUB_ENV"
+
+      - name: Schema
+        if: env.IDS != ''
+        run: |
+          pipx run check-jsonschema --schemafile schema/manifest.schema.json \
+            $(for i in $IDS; do echo plugins/$i/manifest.json; done)
+
+      - name: Pacote (url, SHA-256, conteúdo do zip)
+        if: env.IDS != ''
+        run: bash scripts/validate.sh $(for i in $IDS; do echo plugins/$i; done)
+
+      - name: Não trocar o repo de um plugin existente
+        if: env.IDS != ''
+        run: |
+          for i in $IDS; do
+            old="$(git show origin/${{ github.base_ref }}:plugins/$i/manifest.json 2>/dev/null | jq -r .repo || true)"
+            new="$(jq -r .repo plugins/$i/manifest.json)"
+            if [ -n "$old" ] && [ "$old" != "$new" ]; then
+              echo "::error::O repo de $i mudou ($old -> $new). Peça aos mantenedores uma troca de dono."; exit 1
+            fi
+          done
